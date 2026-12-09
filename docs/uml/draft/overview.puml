@@ -1,0 +1,155 @@
+@startuml
+title HotelHub initial design before implementation
+skinparam packageStyle rectangle
+package domain {
+class Booking {
+-id : int
+-total : Money
+-state : BookingState
++status() : BookingStatus
+}
+class "Booking.Builder" as Builder <<Builder>> {
++build() : Booking
+}
+class Guest
+class Email
+class Money
+class DateRange
+abstract class Room
+enum RoomStatus
+enum Membership
+enum BookingStatus
+class "HotelException" as HotelException
+Booking *-- "1" DateRange
+Booking *-- "1" Money
+Booking --> "1" Guest
+Guest *-- "1" Email
+Guest --> Membership
+Room --> RoomStatus
+Booking --> "1" Room
+Booking --> BookingStatus
+Builder ..> Booking
+}
+package rooms {
+abstract class RoomFactory <<Factory Method>> {
++create(number : int, status : RoomStatus) : Room
+}
+class SingleRoomFactory
+class DoubleRoomFactory
+class SuiteRoomFactory
+class SingleRoom
+class DoubleRoom
+class SuiteRoom
+class RoomLoader
+RoomFactory <|-- SingleRoomFactory
+RoomFactory <|-- DoubleRoomFactory
+RoomFactory <|-- SuiteRoomFactory
+Room <|-- SingleRoom
+Room <|-- DoubleRoom
+Room <|-- SuiteRoom
+RoomLoader o-- "1..*" RoomFactory
+}
+package lifecycle {
+abstract class BookingState <<State>>
+class PendingState
+class ConfirmedState
+class CheckedInState
+class CheckedOutState
+class CancelledState
+class NoShowState
+BookingState <|-- PendingState
+BookingState <|-- ConfirmedState
+BookingState <|-- CheckedInState
+BookingState <|-- CheckedOutState
+BookingState <|-- CancelledState
+BookingState <|-- NoShowState
+Booking *-- "1" BookingState
+}
+package pricing {
+interface PriceCalculator
+abstract class ExtraDecorator <<Decorator>>
+class ExtraBed
+class AirportPickup
+class LateCheckout
+interface PricingPolicy <<Strategy>>
+class StandardPricing
+class RamadanPricing
+PriceCalculator <|.. ExtraDecorator
+ExtraDecorator o-- "1" PriceCalculator
+ExtraDecorator <|-- ExtraBed
+ExtraDecorator <|-- AirportPickup
+ExtraDecorator <|-- LateCheckout
+PricingPolicy <|.. StandardPricing
+PricingPolicy <|.. RamadanPricing
+}
+package payments {
+interface PaymentGateway <<Adapter>>
+class PayFastAdapter
+class GlobalPayAdapter
+interface RefundPolicy <<Strategy>>
+class StandardRefund
+class GoldRefund
+class Receipt
+PaymentGateway <|.. PayFastAdapter
+PaymentGateway <|.. GlobalPayAdapter
+RefundPolicy <|.. StandardRefund
+RefundPolicy <|.. GoldRefund
+Receipt --> PaymentGateway
+Booking o-- "0..1" Receipt
+}
+package operations {
+class BookingService
+class HousekeepingService
+class ReportService
+class BookingEvent
+class HousekeepingTask
+class EventPublisher
+interface BookingObserver <<Observer>>
+class EmailObserver
+class SmsObserver
+class HousekeepingObserver
+class AuditObserver
+EventPublisher o-- "0..*" BookingObserver
+EventPublisher ..> BookingEvent
+BookingObserver <|.. EmailObserver
+BookingObserver <|.. SmsObserver
+BookingObserver <|.. HousekeepingObserver
+BookingObserver <|.. AuditObserver
+HousekeepingObserver --> HousekeepingTask
+BookingService --> EventPublisher
+BookingService --> PricingPolicy
+BookingService --> PaymentGateway
+BookingService --> RefundPolicy
+}
+package persistence {
+interface "Repository<T>" as Repository
+class "InMemoryRepository<T>" as MemoryRepository
+Repository <|.. MemoryRepository
+BookingService --> Repository
+HousekeepingService --> Repository
+ReportService --> Repository
+}
+package reception {
+interface Command <<Command>>
+class CreateBookingCommand
+class CheckInCommand
+class CheckOutCommand
+class CancelBookingCommand
+class CommandHistory
+Command <|.. CreateBookingCommand
+Command <|.. CheckInCommand
+Command <|.. CheckOutCommand
+Command <|.. CancelBookingCommand
+CommandHistory o-- "0..*" Command
+Command ..> BookingService
+}
+package ui {
+class Main
+class Console
+Main ..> Console
+Console --> BookingService
+Console --> HousekeepingService
+Console --> ReportService
+Console --> CommandHistory
+}
+@enduml
