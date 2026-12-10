@@ -1,0 +1,30 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "HotelHub",
+            "mainClass": "hotelhub.ui.Main",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "HotelHub Acceptance Scenarios",
+            "mainClass": "hotelhub.ui.Main",
+            "args": ["--acceptance"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "type": "java",
+            "request": "launch",
+            "name": "HotelHub Regression Tests",
+            "mainClass": "hotelhub.ui.RegressionTests",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}
