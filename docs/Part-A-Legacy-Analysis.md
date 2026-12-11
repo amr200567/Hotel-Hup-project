@@ -80,3 +80,18 @@ if (rooms.putIfAbsent(number, room) != null) {
 ```
 
 The loader selects a registered factory by configuration key. Products include their mandatory charges, and the pricing layer uses the common Room charge method. A new type requires a factory registration and a room definition. P1 through P4 cover the existing products.
+
+## Final verification
+
+The redesigned system was built successfully using Java 17.
+
+- All 24 Appendix A acceptance scenarios passed.
+- All 26 additional regression cases passed.
+- L1 and L2 verified overlapping and adjacent booking dates.
+- Pricing tests verified decimal calculations and final rounding.
+- Regression tests verified deterministic date handling, payment failures,
+  refund behavior, and immutable repository snapshots.
+- The room loader uses registered factories without hardcoded room-type branches.
+
+These results support the redesign examples and demonstrate improvements
+over the legacy implementation.
