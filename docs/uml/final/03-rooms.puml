@@ -1,0 +1,59 @@
+@startuml
+title HotelHub | Rooms and Factory Method
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+package hotelhub.room {
+abstract class RoomFactory <<Creator>> {
+  {abstract} +create(number : int, status : RoomStatus) : Room
+}
+class SingleRoomFactory <<Concrete Creator>>
+class DoubleRoomFactory <<Concrete Creator>>
+class SuiteRoomFactory <<Concrete Creator>>
+class RoomLoader {
+  -factories : Map<String, RoomFactory>
+  +RoomLoader(factories : Map<String, RoomFactory>)
+  +load(lines : List<String>) : List<Room>
+}
+abstract class Room <<Product>> {
+  -number : int
+  -type : String
+  -nightly : BigDecimal
+  -once : BigDecimal
+  -status : RoomStatus
+  #Room(number : int, type : String, status : RoomStatus, nightly : String, once : String)
+  +number() : int
+  +status() : RoomStatus
+  +charges(dates : DateRange) : BigDecimal
+  +occupy() : void
+  +depart() : void
+  +clean() : void
+  +undoArrival() : void
+  +undoDeparture() : void
+}
+class SingleRoom <<Concrete Product>>
+class DoubleRoom <<Concrete Product>>
+class SuiteRoom <<Concrete Product>>
+enum RoomStatus {
+ AVAILABLE
+ OCCUPIED
+ DIRTY
+ MAINTENANCE
+}
+}
+RoomLoader "1" --> "0..*" RoomFactory
+RoomFactory <|-- SingleRoomFactory
+RoomFactory <|-- DoubleRoomFactory
+RoomFactory <|-- SuiteRoomFactory
+Room <|-- SingleRoom
+Room <|-- DoubleRoom
+Room <|-- SuiteRoom
+Room "0..*" --> "1" RoomStatus
+SingleRoomFactory ..> SingleRoom : creates
+DoubleRoomFactory ..> DoubleRoom : creates
+SuiteRoomFactory ..> SuiteRoom : creates
+@enduml

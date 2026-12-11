@@ -1,0 +1,52 @@
+@startuml
+title HotelHub | Receptionist Commands
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+package hotelhub.command {
+interface Command <<Command>> {
+ +execute() : void
+ +undo() : void
+}
+class CommandHistory <<Invoker>> {
+ -undo : Deque<Command>
+ -redo : Deque<Command>
+ +execute(command : Command) : void
+ +undo() : void
+ +redo() : void
+}
+class CreateBookingCommand {
+ -builder : Booking.Builder
+ -booking : Booking
+ +booking() : Booking
+}
+class CheckInCommand {
+ -bookingId : int
+ -reversal : Runnable
+}
+class CheckOutCommand {
+ -bookingId : int
+ -reversal : Runnable
+}
+class CancelBookingCommand {
+ -bookingId : int
+ -reversal : Runnable
+}
+}
+class BookingService <<Receiver>>
+class AuditLog <<operations>>
+Command <|.. CreateBookingCommand
+Command <|.. CheckInCommand
+Command <|.. CheckOutCommand
+Command <|.. CancelBookingCommand
+CommandHistory "1" o-- "0..*" Command : undo / redo
+CommandHistory "1" --> "1" AuditLog
+CreateBookingCommand "0..*" --> "1" BookingService
+CheckInCommand "0..*" --> "1" BookingService
+CheckOutCommand "0..*" --> "1" BookingService
+CancelBookingCommand "0..*" --> "1" BookingService
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+title HotelHub | Immutable values and common errors
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+package hotelhub.domain {
+class Guest <<record>> {
+  -name : String
+  -email : Email
+  -phone : Optional<String>
+  -membership : Membership
+  +Guest(name : String, email : Email, phone : Optional<String>, membership : Membership)
+}
+class Email <<record>> {
+  -value : String
+  +Email(value : String)
+  +toString() : String
+}
+enum Membership {
+  REGULAR
+  SILVER
+  GOLD
+  -priceFactor : BigDecimal
+  +priceFactor() : BigDecimal
+}
+class DateRange <<record>> {
+  -start : LocalDate
+  -end : LocalDate
+  +DateRange(start : LocalDate, end : LocalDate)
+  +nights() : long
+  +overlaps(other : DateRange) : boolean
+  +overlappingNights(other : DateRange) : long
+}
+class Money <<record>> {
+  -amount : BigDecimal
+  {static} +ZERO : Money
+  +Money(amount : BigDecimal)
+  +times(factor : String) : Money
+  +positive() : boolean
+}
+class HotelException {
+  +HotelException(message : String)
+  +HotelException(message : String, cause : Throwable)
+}
+}
+class RuntimeException <<JDK>>
+Guest "0..*" --> "1" Email
+Guest "0..*" --> "1" Membership
+RuntimeException <|-- HotelException
+note bottom of DateRange : Half-open interval [start, end).
+note bottom of Money : Final amounts use scale 2 and HALF_UP.
+@enduml

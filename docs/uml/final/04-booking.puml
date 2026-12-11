@@ -1,0 +1,76 @@
+@startuml
+title HotelHub | Booking, Builder and scheduling
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+package hotelhub.booking {
+class Booking {
+  -id : int
+  -guest : Guest
+  -room : Room
+  -dates : DateRange
+  -extras : Set<Extra>
+  -requests : String
+  -total : Money
+  -state : BookingState
+  -receipt : Receipt
+  -refund : Refund
+  +status() : BookingStatus
+  +reservesDates() : boolean
+  +reportable() : boolean
+  +receipt() : Optional<Receipt>
+  +refund() : Optional<Refund>
+  ~transition(next : BookingState) : void
+}
+class "Booking.Builder" as Builder <<Builder>> {
+  +guest(value : Guest) : Builder
+  +room(value : Room) : Builder
+  +dates(value : DateRange) : Builder
+  +extra(value : Extra) : Builder
+  +requests(value : String) : Builder
+  ~id(value : int) : Builder
+  ~build(policy : PricingPolicy) : Booking
+}
+class BookingService {
+  -clock : Clock
+  -refunds : Map<Membership, RefundPolicy>
+  +create(builder : Builder) : Booking
+  +available(dates : DateRange) : List<Room>
+  +pay(id : int) : void
+  +checkIn(id : int) : Runnable
+  +checkOut(id : int) : Runnable
+  +cancel(id : int) : Runnable
+  +noShow(id : int) : void
+  +restoreCreate(booking : Booking) : void
+  +undoCreate(booking : Booking) : void
+  +usePricing(policy : PricingPolicy) : void
+  +useGateway(provider : PaymentGateway) : void
+}
+class InvalidStateTransitionException
+class RoomNotAvailableException
+}
+package hotelhub.domain {
+ class Guest
+ class DateRange
+ class Money
+ class HotelException
+}
+class Room <<room>>
+class Receipt <<payment>>
+class Refund <<payment>>
+BookingService ..> Builder
+Builder ..> Booking : builds
+Booking "0..*" --> "1" Guest
+Booking "0..*" --> "1" Room
+Booking "0..*" --> "1" DateRange
+Booking "0..*" --> "1" Money
+Booking "1" *-- "0..1" Receipt
+Booking "1" *-- "0..1" Refund
+HotelException <|-- InvalidStateTransitionException
+HotelException <|-- RoomNotAvailableException
+BookingService ..> RoomNotAvailableException
+@enduml

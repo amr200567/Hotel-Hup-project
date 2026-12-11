@@ -1,0 +1,50 @@
+@startuml
+title HotelHub | Composition root and console
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+package hotelhub.ui {
+class Main <<Composition Root>> {
+ {static} +main(args : String[]) : void
+ {static} ~session(roomLines : List<String>, clock : Clock, output : Consumer<String>, pricing : PricingPolicy, gateway : PaymentGateway) : HotelSession
+}
+class Console {
+ -input : Scanner
+ -output : PrintStream
+ -pricing : Map<String, PricingPolicy>
+ -gateways : Map<String, PaymentGateway>
+ ~run() : void
+ -receptionist() : void
+ -housekeeping() : void
+ -manager() : void
+}
+class HotelSession <<record>> {
+ -bookings : BookingService
+ -housekeeping : HousekeepingService
+ -reports : ReportService
+ -history : CommandHistory
+ -audit : AuditLog
+}
+class AcceptanceScenarios {
+ -roomLines : List<String>
+ -passed : int
+ -total : int
+ ~run() : boolean
+}
+class "AcceptanceScenarios.Fixture" as Fixture <<private record>> {
+ -hotel : HotelSession
+ -messages : List<String>
+}
+}
+Main ..> Console : wires
+Main ..> HotelSession : assembles
+Console "1" --> "1" HotelSession
+Console "1" --> "1" AcceptanceScenarios
+AcceptanceScenarios ..> Main : isolated wiring
+AcceptanceScenarios ..> Fixture
+Fixture "1" --> "1" HotelSession
+@enduml
