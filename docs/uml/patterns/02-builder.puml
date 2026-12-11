@@ -1,0 +1,17 @@
+@startuml
+title Builder | Pattern participants
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+class BookingService <<Director>>
+class "Booking.Builder" as Builder <<Builder>>
+class Booking <<Product>>
+interface PricingPolicy
+BookingService ..> Builder : id and build
+Builder ..> Booking : creates
+Builder ..> PricingPolicy : quotes
+@enduml
