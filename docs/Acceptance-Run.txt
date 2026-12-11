@@ -1,0 +1,41 @@
+P1 Regular Single, three March nights | Expected: 174.00 | Actual: 174.00 | PASS
+P2 Silver Double, two November nights, extra bed | Expected: 231.42 | Actual: 231.42 | PASS
+P3 Gold Suite, eight July nights, pickup and late checkout | Expected: 1702.56 | Actual: 1702.56 | PASS
+P4 Ramadan Double, three February nights | Expected: 266.22 | Actual: 266.22 | PASS
+P5 P2 price after switching to Ramadan | Expected: 231.42 | Actual: 231.42 | PASS
+[PayFast] charged 17400 cents USD
+Y1 Pay P1 with PayFast | Expected: CONFIRMED | Actual: CONFIRMED | PASS
+Y2 Twenty-night Suite exceeds GlobalPay limit | Expected: PENDING; declined over limit; 3784.50 | Actual: PENDING; declined over limit; 3784.50 | PASS
+[PayFast] charged 378450 cents USD
+Y3 Retry Y2 with PayFast | Expected: CONFIRMED | Actual: CONFIRMED | PASS
+[PayFast] charged 17400 cents USD
+[PayFast] refunded 17400 cents
+R1 Cancel P1 nine days before arrival | Expected: 174.00 | Actual: 174.00 | PASS
+[PayFast] charged 17400 cents USD
+[PayFast] refunded 8700 cents
+R2 Cancel P1 four days before arrival | Expected: 87.00 | Actual: 87.00 | PASS
+[PayFast] charged 17400 cents USD
+R3 Cancel P1 one day before arrival | Expected: 0.00 | Actual: 0.00 | PASS
+[PayFast] charged 170256 cents USD
+[PayFast] refunded 170256 cents
+R4 Cancel Gold P3 one day before arrival | Expected: 1702.56 | Actual: 1702.56 | PASS
+R5 Cancel pending stay | Expected: CANCELLED; no refund | Actual: CANCELLED; no refund | PASS
+L1 Overlapping stay in room 201 | Expected: Room 201 is not available | Actual: Room 201 is not available | PASS
+L2 Adjacent stay in room 201 | Expected: PENDING | Actual: PENDING | PASS
+L3 Book maintenance room 302 | Expected: Room 302 is not available for those dates (MAINTENANCE). | Actual: Room 302 is not available for those dates (MAINTENANCE). | PASS
+L4 Check into pending P1 | Expected: Cannot check in a PENDING booking. | Actual: Cannot check in a PENDING booking. | PASS
+[PayFast] charged 17400 cents USD
+L5 Complete booking cycle and verify observers | Expected: CHECKED_OUT; DIRTY; tasks=1; email=4; sms=4; audited=4 | Actual: CHECKED_OUT; DIRTY; tasks=1; email=4; sms=4; audited=4 | PASS
+[PayFast] charged 17400 cents USD
+L6 Clean the checked-out room | Expected: AVAILABLE; tasks=0 | Actual: AVAILABLE; tasks=0 | PASS
+[PayFast] charged 17400 cents USD
+L7 Confirmation for guest without a phone | Expected: email=1; sms=0 | Actual: email=1; sms=0 | PASS
+L8 Reject ahmad.mail.com | Expected: Invalid email address. | Actual: Invalid email address. | PASS
+[PayFast] charged 17400 cents USD
+U1 Undo checkout before cleaning | Expected: CHECKED_IN; OCCUPIED; tasks=0 | Actual: CHECKED_IN; OCCUPIED; tasks=0 | PASS
+[PayFast] charged 17400 cents USD
+U2 Redo checkout and recreate its task | Expected: CHECKED_OUT; DIRTY; tasks=1 | Actual: CHECKED_OUT; DIRTY; tasks=1 | PASS
+[PayFast] charged 17400 cents USD
+[PayFast] refunded 17400 cents
+U3 Undo a cancellation with a paid refund | Expected: 174.00; Cannot undo cancellation because the refund has already been paid. | Actual: 174.00; Cannot undo cancellation because the refund has already been paid. | PASS
+Appendix A: 24/24 behavior checks passed.
