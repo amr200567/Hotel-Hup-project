@@ -16,7 +16,6 @@
 | REPORT-1 | Calendar occupancy, revenue and text export | ReportService | Reporting tests |
 | UI-1 | Three roles and isolated acceptance runner | Console, Main, AcceptanceScenarios | Menu and automated tests |
 | TECH-1 | Immutable values, decimal money, constructor wiring and in-memory storage | Money, Email, DateRange, Repository, Main | Source review and tests |
-| CHANGE-1 | Implement official Day 5 request | Pending instructor input | Pending |
 
 ## Interpretation decisions
 
