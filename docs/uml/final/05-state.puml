@@ -1,0 +1,59 @@
+@startuml
+title HotelHub | Booking State
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+package hotelhub.booking {
+class Booking {
+  -state : BookingState
+  ~transition(next : BookingState) : void
+  ~recordPayment(value : Receipt) : void
+  ~recordRefund(value : Refund) : void
+}
+abstract class BookingState <<State>> {
+  -status : BookingStatus
+  -reservesDates : boolean
+  -reportable : boolean
+  ~pay(booking : Booking, gateway : PaymentGateway) : BookingState
+  ~checkIn(booking : Booking, today : LocalDate) : BookingState
+  ~checkOut(booking : Booking) : BookingState
+  ~cancel(booking : Booking, today : LocalDate, policy : RefundPolicy) : BookingState
+  ~noShow(booking : Booking, today : LocalDate) : BookingState
+}
+class PendingState {
+  ~pay(booking : Booking, gateway : PaymentGateway) : BookingState
+  ~cancel(booking : Booking, today : LocalDate, policy : RefundPolicy) : BookingState
+}
+class ConfirmedState {
+  ~checkIn(booking : Booking, today : LocalDate) : BookingState
+  ~cancel(booking : Booking, today : LocalDate, policy : RefundPolicy) : BookingState
+  ~noShow(booking : Booking, today : LocalDate) : BookingState
+}
+class CheckedInState {
+  ~checkOut(booking : Booking) : BookingState
+}
+class CheckedOutState
+class CancelledState
+class NoShowState
+enum BookingStatus {
+ PENDING
+ CONFIRMED
+ CHECKED_IN
+ CHECKED_OUT
+ CANCELLED
+ NO_SHOW
+}
+}
+Booking "0..*" --> "1" BookingState
+BookingState "1" --> "1" BookingStatus
+BookingState <|-- PendingState
+BookingState <|-- ConfirmedState
+BookingState <|-- CheckedInState
+BookingState <|-- CheckedOutState
+BookingState <|-- CancelledState
+BookingState <|-- NoShowState
+@enduml

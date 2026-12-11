@@ -1,0 +1,71 @@
+@startuml
+title HotelHub | Events, Observer and housekeeping
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+package hotelhub.operations {
+class BookingEvent <<record>> {
+  -bookingId : int
+  -roomNumber : int
+  -guest : Guest
+  -status : BookingStatus
+  -action : Action
+  +message() : String
+}
+enum "BookingEvent.Action" as Action {
+ CREATED
+ PAID
+ CHECKED_IN
+ CHECKED_OUT
+ CANCELLED
+ NO_SHOW
+ CREATE_UNDONE
+ CHECK_IN_UNDONE
+ CHECK_OUT_UNDONE
+ CANCEL_UNDONE
+}
+class EventPublisher <<Subject>> {
+ -observers : List<BookingObserver>
+ -errorLog : Consumer<String>
+ +register(observer : BookingObserver) : void
+ +publish(event : BookingEvent) : void
+}
+interface BookingObserver <<Observer>> {
+ +onEvent(event : BookingEvent) : void
+}
+class EmailObserver
+class SmsObserver
+class HousekeepingObserver
+class AuditObserver
+class AuditLog {
+ -clock : Clock
+ -entries : List<String>
+ +record(message : String) : void
+ +entries() : List<String>
+}
+class HousekeepingService {
+ +tasks() : List<HousekeepingTask>
+ +enqueue(room : int, bookingId : int) : void
+ +clean(number : int) : void
+ +undoDeparture(room : Room, bookingId : int) : void
+}
+class HousekeepingTask <<record>> {
+ -roomNumber : int
+ -bookingId : int
+}
+}
+EventPublisher "1" o-- "0..*" BookingObserver
+BookingObserver ..> BookingEvent
+BookingObserver <|.. EmailObserver
+BookingObserver <|.. SmsObserver
+BookingObserver <|.. HousekeepingObserver
+BookingObserver <|.. AuditObserver
+BookingEvent "0..*" --> "1" Action
+AuditObserver "1" --> "1" AuditLog
+HousekeepingObserver "1" --> "1" HousekeepingService
+HousekeepingService ..> HousekeepingTask
+@enduml

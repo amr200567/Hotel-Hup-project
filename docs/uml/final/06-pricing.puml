@@ -1,0 +1,47 @@
+@startuml
+title HotelHub | Pricing Strategy and Decorator
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+package hotelhub.pricing {
+interface PriceCalculator <<Component>> {
+  +subtotal(dates : DateRange) : BigDecimal
+}
+abstract class ExtraDecorator <<Decorator>> {
+  -base : PriceCalculator
+  #ExtraDecorator(base : PriceCalculator)
+  {abstract} #extra(dates : DateRange) : BigDecimal
+  +subtotal(dates : DateRange) : BigDecimal
+}
+class ExtraBed
+class AirportPickup
+class LateCheckout
+enum Extra {
+  EXTRA_BED
+  AIRPORT_PICKUP
+  LATE_CHECKOUT
+  +wrap(base : PriceCalculator) : PriceCalculator
+}
+interface PricingPolicy <<Strategy>> {
+  +adjust(subtotal : BigDecimal, dates : DateRange, membership : Membership) : BigDecimal
+  +quote(calculator : PriceCalculator, dates : DateRange, membership : Membership) : Money
+}
+class StandardPricing
+class RamadanPricing
+}
+PriceCalculator <|.. ExtraDecorator
+ExtraDecorator "0..*" o-- "1" PriceCalculator : wraps
+ExtraDecorator <|-- ExtraBed
+ExtraDecorator <|-- AirportPickup
+ExtraDecorator <|-- LateCheckout
+Extra ..> ExtraBed : creates
+Extra ..> AirportPickup : creates
+Extra ..> LateCheckout : creates
+PricingPolicy <|.. StandardPricing
+PricingPolicy <|.. RamadanPricing
+PricingPolicy ..> PriceCalculator : subtotal
+@enduml

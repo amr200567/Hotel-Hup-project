@@ -1,0 +1,62 @@
+@startuml
+title HotelHub | Payments, adapters and refund strategies
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+package hotelhub.payment {
+interface PaymentGateway <<Target>> {
+  +charge(bookingId : int, amount : Money) : String
+  +refund(reference : String, amount : Money) : void
+}
+class PayFastAdapter <<Adapter>> {
+  -client : PayFastClient
+  -credential : String
+  -currency : String
+  -cents(amount : Money) : long
+}
+class GlobalPayAdapter <<Adapter>> {
+  -client : GlobalPayGateway
+  -credential : String
+  -currency : String
+}
+class PaymentException {
+  +PaymentException(message : String)
+}
+class Receipt <<record>> {
+  -gateway : PaymentGateway
+  -reference : String
+  -amount : Money
+  +refund(value : Money) : void
+}
+class Refund <<record>> {
+  -amount : Money
+  -date : LocalDate
+}
+interface RefundPolicy <<Strategy>> {
+  +calculate(paid : Money, daysBeforeArrival : long) : Money
+}
+class StandardRefund
+class GoldRefund
+}
+package com.thirdparty {
+class PayFastClient <<SDK>>
+class GlobalPayGateway <<SDK>>
+class "GlobalPayGateway.GlobalPayException" as GPE <<SDK>>
+}
+class HotelException <<domain>>
+PaymentGateway <|.. PayFastAdapter
+PaymentGateway <|.. GlobalPayAdapter
+PayFastAdapter "1" --> "1" PayFastClient
+GlobalPayAdapter "1" --> "1" GlobalPayGateway
+GlobalPayGateway ..> GPE : can throw
+HotelException <|-- PaymentException
+PayFastAdapter ..> PaymentException
+GlobalPayAdapter ..> PaymentException
+Receipt "0..*" --> "1" PaymentGateway : originally charged by
+RefundPolicy <|.. StandardRefund
+RefundPolicy <|.. GoldRefund
+@enduml
