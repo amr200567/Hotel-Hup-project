@@ -1,0 +1,21 @@
+@startuml
+title Observer | Pattern participants
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+class EventPublisher <<Subject>>
+interface BookingObserver <<Observer>>
+class EmailObserver
+class SmsObserver
+class AuditObserver
+class HousekeepingObserver
+EventPublisher o-- "0..*" BookingObserver
+BookingObserver <|.. EmailObserver
+BookingObserver <|.. SmsObserver
+BookingObserver <|.. AuditObserver
+BookingObserver <|.. HousekeepingObserver
+@enduml

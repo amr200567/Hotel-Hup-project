@@ -1,0 +1,25 @@
+@startuml
+title Strategy | Pattern participants
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #476181
+skinparam classBackgroundColor #F1F6FC
+skinparam classBorderColor #476181
+class BookingService <<Context>>
+class ConfirmedState
+interface PricingPolicy <<Strategy>>
+interface RefundPolicy <<Strategy>>
+class StandardPricing
+class RamadanPricing
+class StandardRefund
+class GoldRefund
+BookingService --> "1" PricingPolicy
+BookingService --> "1..*" RefundPolicy
+ConfirmedState ..> RefundPolicy : calculate
+PricingPolicy <|.. StandardPricing
+PricingPolicy <|.. RamadanPricing
+RefundPolicy <|.. StandardRefund
+RefundPolicy <|.. GoldRefund
+@enduml
