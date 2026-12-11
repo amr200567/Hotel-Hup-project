@@ -1,0 +1,29 @@
+PASS Invalid email and missing guest fields
+PASS Required booking fields and invalid date ranges
+PASS Malformed and duplicate room definitions
+PASS Conflicts, adjacent dates and maintenance
+PASS Dirty room must be cleaned before check-in
+PASS Occupied room and wrong date cannot check in
+[PayFast] charged 500000 cents USD
+[GlobalPay] booking-2: charged 3000.00 USD
+PASS Exact SDK limits and one cent above
+PASS Declined payment can retry once without duplicate charge
+PASS Refund failures can retry on original provider without duplicate refund
+PASS Refund day boundaries and HALF_UP partial refund
+PASS No-show before, on and after check-in; releases dates without refund
+PASS Strategy switches affect new prices only
+PASS Decorators commute and calculations round once
+PASS Observer failure does not suppress later notifications
+PASS Unique checkout tasks and invalid cleaning operations
+PASS Multi-level undo and redo restore check-in and checkout
+PASS Failed execute preserves redo; successful command clears it
+PASS Failed checkout undo after cleaning keeps history intact
+PASS Failed redo can retry after the conflict is released
+PASS Undo of unpaid cancellation checks availability
+PASS Zero-refund cancellation can undo without charging again
+PASS Refunded cancellation and paid creation cannot undo
+PASS Leap-year report, cross-month nights and active revenue states
+PASS Full and partial refunds use their processing month
+PASS Zero capacity and report export
+PASS Value equality, immutable repository snapshots and immutable extras
+Regression cases: 26/26 passed.
