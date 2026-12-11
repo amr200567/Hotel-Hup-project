@@ -1,0 +1,10 @@
+Interactive smoke verification on Java 17
+- Malformed date rejected and the receptionist menu continued.
+- Created a one-night Single booking for the current date.
+- Charged PayFast, checked in and checked out.
+- Undo restored CHECKED_IN/OCCUPIED. Redo restored CHECKED_OUT/DIRTY.
+- Housekeeping displayed the room's task and marked it cleaned.
+- Manager selected Ramadan and GlobalPay.
+- December 2026 exported report showed 1/248 room-nights, 0.40% occupancy and 58.00 revenue.
+- Audit displayed booking, command and cleaning entries.
+- Running the acceptance scenarios from the main menu produced 24/24.
